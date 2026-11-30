@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact — Brand Human</title>
+  <meta name="description" content="Start a project with Brand Human, a creative and video production team in Hatton Garden, London.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <nav class="nav wrap" aria-label="Main">
+    <a href="index.html" class="logo" aria-label="Brand Human home">
+      <span class="logo-mark" aria-hidden="true">BRAND<br>HUMAN.</span>
+      <span class="logo-word">BRAND HUMAN<span class="dot">.</span></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="work.html">Work</a></li>
+      <li><a href="services.html">Services</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html" aria-current="page">Contact</a></li>
+    </ul>
+    <a href="contact.html" class="btn nav-cta arrow">Start a project</a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="page-hero">
+    <div class="wrap">
+      <p class="eyebrow">Contact</p>
+      <h1>Start a project<span class="dot">.</span></h1>
+      <p class="lede">Tell us a little about it and we’ll reply within one working day.</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap contact-grid">
+      <!-- FORM SETUP: create a form at https://formspree.io, then replace YOUR_FORM_ID below with its ID
+           (the part after /f/ in the endpoint, e.g. https://formspree.io/f/abcdwxyz). -->
+      <form id="enquiry" action="https://formspree.io/f/YOUR_FORM_ID" method="POST" novalidate>
+        <input type="hidden" name="_subject" value="New enquiry — brandhuman.london">
+        <div class="field"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required></div>
+        <div class="field"><label for="company">Company</label><input id="company" name="company" autocomplete="organization"></div>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="type">Project type</label>
+          <select id="type" name="type">
+            <option>Event coverage</option>
+            <option>Brand film</option>
+            <option>Live / multi-camera</option>
+            <option>Fashion film</option>
+            <option>Fitness &amp; sport</option>
+            <option>Photography</option>
+            <option>Something else</option>
+          </select>
+        </div>
+        <div class="field"><label for="date">Date (if known)</label><input id="date" name="date" type="date"></div>
+        <div class="field"><label for="budget">Budget</label>
+          <select id="budget" name="budget">
+            <option>Not sure yet</option>
+            <option>Under £2,500</option>
+            <option>£2,500 – £5,000</option>
+            <option>£5,000 – £10,000</option>
+            <option>£10,000+</option>
+          </select>
+        </div>
+        <div class="field full"><label for="message">About the project</label><textarea id="message" name="message" required></textarea></div>
+        <div class="hp" aria-hidden="true"><input name="_gotcha" tabindex="-1" autocomplete="off"></div>
+        <div class="field full"><button type="submit" class="btn arrow" style="justify-self:start">Send enquiry</button></div>
+        <p class="form-note">We only use your details to reply to your enquiry. See our <a href="privacy.html" style="text-decoration:underline">privacy policy</a>.</p>
+        <p class="form-status" role="status"></p>
+      </form>
+
+      <div>
+        <ul class="contact-list">
+          <li><p class="k">Email</p><a href="mailto:hello@brandhuman.london">hello@brandhuman.london</a></li>
+          <li><p class="k">Phone</p><span>[+44 0000 000000]</span></li>
+          <li><p class="k">Studio</p><span>Unit 3A Hatton Garden<br>London EC1N 8DX</span></li>
+          <li><p class="k">Social</p><a href="https://www.instagram.com/brandhuman.london/" target="_blank" rel="noopener">@brandhuman.london</a></li>
+        </ul>
+        <div class="map">
+          <iframe title="Map of Hatton Garden, London" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=-0.1105%2C51.5185%2C-0.1045%2C51.5215&amp;layer=mapnik&amp;marker=51.5200%2C-0.1075"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <a href="index.html" class="logo"><span class="logo-mark" aria-hidden="true">BRAND<br>HUMAN.</span><span class="logo-word">BRAND HUMAN<span class="dot">.</span></span></a>
+      <div class="footer-cols">
+        <div><h4>Studio</h4><ul><li>Unit 3A Hatton Garden</li><li>London EC1N 8DX</li></ul></div>
+        <div><h4>Site</h4><ul><li><a href="work.html">Work</a></li><li><a href="services.html">Services</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+        <div><h4>Follow</h4><ul><li><a href="https://www.instagram.com/brandhuman.london/" target="_blank" rel="noopener">Instagram</a></li></ul></div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year></span> Brand Human®. All rights reserved.</span>
+      <a href="privacy.html">Privacy &amp; cookies</a>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>
