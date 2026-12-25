@@ -2,7 +2,7 @@
 """Builds the Brand Human site. Run:  python3 _src/build.py
 Shared header, footer, prices and schema live here. Page copy lives in content.py and policies.py.
 """
-import html, json, os, re, sys
+import hashlib, html, json, os, re, sys
 from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,14 +18,33 @@ INSTA = 'https://www.instagram.com/brandhuman.london/'
 FORM_ENDPOINT = ''  # Paste a Formspree URL here (https://formspree.io/f/xxxx) and rebuild to send enquiries directly
 TODAY = date.today().isoformat()
 DIMS = json.load(open(os.path.join(HERE, 'dims.json')))
-VER = TODAY.replace('-', '') + 'd'
+VER = TODAY.replace('-', '') + 'g'
 PAGES = []
+# Published and updated dates. 'updated' only moves when the words on a page really change.
+DATES_FILE = os.path.join(HERE, 'dates.json')
+DATES = json.load(open(DATES_FILE)) if os.path.exists(DATES_FILE) else {}
+
+
+def dates(path, content):
+    h = hashlib.sha256(re.sub(r'\s+', ' ', strip(content)).encode()).hexdigest()[:16]
+    d = DATES.setdefault(path, {'published': TODAY, 'updated': TODAY, 'hash': h})
+    if d['hash'] != h:
+        d.update(updated=TODAY, hash=h)
+    return d
+
+
+def nice(iso):
+    y, m, d = map(int, iso.split('-'))
+    return f'{d} {date(y, m, d):%B} {y}'
 
 def pic(name, alt, sizes='100vw', cls='', eager=False):
     if name.startswith('team-'):
         cls = (cls + (' show' if name == 'team-sofa' else ' top')).strip()  # keep heads in frame
+    if name == 'summit-panel-pink':
+        cls = 'left'  # keep the whole BLS 26 sign in view
     w, h = DIMS[name]
-    src = ', '.join(f'/assets/img/{name}-{x}.webp {min(x, w)}w' for x in (640, 1200, 2000) if x <= w or x == 1200)
+    src = ', '.join(f'/assets/img/{name}-{x}.webp {min(x, w)}w' for x in (640, 1200, 1500, 2000)
+                    if os.path.exists(os.path.join(ROOT, 'assets/img', f'{name}-{x}.webp')))
     load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
     c = f' class="{cls}"' if cls else ''
     return (f'<picture{c}><source type="image/webp" srcset="{src}" sizes="{sizes}">'
@@ -49,10 +68,12 @@ ORG = {
 }
 
 
-def page(path, title, desc, body, crumbs=(), faqs=(), extra=(), home=False, noindex=False, cta=True, img='og'):
+def page(path, title, desc, body, crumbs=(), faqs=(), extra=(), home=False, noindex=False, cta=True, img='og', article=None):
     url = SITE + ('/' if path == 'index' else '/' + path)
+    d = dates(path, title + desc + body)
+    body = body.replace('{PUBLISHED}', f'<time datetime="{d["published"]}">{nice(d["published"])}</time>').replace('{UPDATED}', f'<time datetime="{d["updated"]}">{nice(d["updated"])}</time>')
     graph = [ORG, {'@type': 'WebSite', '@id': SITE + '/#site', 'url': SITE + '/', 'name': 'Brand Human', 'publisher': {'@id': SITE + '/#org'}, 'inLanguage': 'en-GB'},
-             {'@type': 'WebPage', '@id': url, 'url': url, 'name': title, 'description': desc, 'isPartOf': {'@id': SITE + '/#site'}, 'dateModified': TODAY, 'inLanguage': 'en-GB'}]
+             {'@type': 'WebPage', '@id': url, 'url': url, 'name': title, 'description': desc, 'isPartOf': {'@id': SITE + '/#site'}, 'datePublished': d['published'], 'dateModified': d['updated'], 'inLanguage': 'en-GB'}]
     trail = ''
     if crumbs:
         full = [('Home', '/')] + list(crumbs)
@@ -63,6 +84,9 @@ def page(path, title, desc, body, crumbs=(), faqs=(), extra=(), home=False, noin
     if faqs:
         graph.append({'@type': 'FAQPage', 'mainEntity': [
             {'@type': 'Question', 'name': strip(q), 'acceptedAnswer': {'@type': 'Answer', 'text': strip(a)}} for q, a in faqs]})
+    if article:
+        graph.append({'@type': 'Article', 'mainEntityOfPage': {'@id': url}, 'datePublished': d['published'], 'dateModified': d['updated'], 'inLanguage': 'en-GB',
+                      'author': {'@id': SITE + '/#org'}, 'publisher': {'@id': SITE + '/#org'}, **article})
     graph += list(extra)
     ld = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     nav = ''.join(f'<li><a href="{u}"{" aria-current=" + chr(34) + "page" + chr(34) if u == "/" + path else ""}>{n}</a></li>'
@@ -72,6 +96,7 @@ def page(path, title, desc, body, crumbs=(), faqs=(), extra=(), home=False, noin
 <h2>Bring us the idea. Or just the problem.</h2>
 <div class="actions"><a class="btn" href="/contact">Start a project</a><a class="btn line" href="/pricing">See prices</a></div>
 </div></section>'''
+    ogalt = 'Brand Human, a B2B content agency in London' if img == 'og' else title.split(' | ')[0]
     ogimg = f'{SITE}/assets/og.jpg' if img == 'og' else f'{SITE}/assets/img/{img}.jpg'
     seo = '<meta name="robots" content="noindex">' if noindex else f'<link rel="canonical" href="{url}">\n<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">'
     svc = ''.join(f'<li><a href="/{s["slug"]}">{s["name"]}</a></li>' for s in C.SERVICES)
@@ -83,12 +108,13 @@ def page(path, title, desc, body, crumbs=(), faqs=(), extra=(), home=False, noin
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 {seo}
-<meta property="og:type" content="website">
+<meta property="og:type" content="{'article' if article else 'website'}">
 <meta property="og:site_name" content="Brand Human">
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{ogimg}">
+<meta property="og:image:alt" content="{html.escape(ogalt)}">
 <meta property="og:locale" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="{'#000000' if home else '#eceef2'}">
@@ -117,7 +143,7 @@ def page(path, title, desc, body, crumbs=(), faqs=(), extra=(), home=False, noin
 <p>An independent B2B content agency in London. We develop the idea, make it, and get it seen.</p></div>
 <div><h2>Services</h2><ul>{svc}</ul></div>
 <div><h2>Agency</h2><ul><li><a href="/work">Work</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/about">About</a></li><li><a href="/faq">Questions</a></li><li><a href="/contact">Contact</a></li></ul></div>
-<div><h2>The small print</h2><ul><li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy and cookies</a></li><li><a href="/policies">Policies</a></li><li><a href="/accessibility">Accessibility</a></li></ul></div>
+<div><h2>The small print</h2><ul><li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/privacy#cookies">Cookies</a></li><li><a href="/accessibility">Accessibility</a></li><li><a href="/policies#images">Image and AI use</a></li><li><a href="/policies">All policies</a></li></ul></div>
 </div>
 <div class="base"><span>© {date.today().year} Brand Human, London</span><span><a href="mailto:{EMAIL}">{EMAIL}</a></span><span><a href="{INSTA}" rel="noopener">Instagram</a></span></div>
 </div></footer>
@@ -129,7 +155,7 @@ def page(path, title, desc, body, crumbs=(), faqs=(), extra=(), home=False, noin
     os.makedirs(os.path.dirname(fp), exist_ok=True)
     open(fp, 'w', encoding='utf-8').write(out)
     if not noindex:
-        PAGES.append((url, title, desc))
+        PAGES.append((url, title, desc, d['updated']))
 
 
 def crumb_hero(h1, lede, actions=''):
@@ -149,7 +175,7 @@ def cases_grid(cs, h='h3'):
 
 def service_rows():
     rows = ''.join(f'<li><a href="/{s["slug"]}"><b>{s["name"]}</b><span>{s["row"]}</span></a></li>' for s in C.SERVICES)
-    look = ''.join(f'<div{" class=" + chr(34) + "on" + chr(34) if i == 0 else ""}>{pic(s["img"], "", "34vw")}<p>{s["row"]}</p></div>' for i, s in enumerate(C.SERVICES))
+    look = ''.join(f'<div{" class=" + chr(34) + "on" + chr(34) if i == 0 else ""}>{pic(s["img"], "", "(max-width:960px) 1px, 66vw")}<p>{s["row"]}</p></div>' for i, s in enumerate(C.SERVICES))
     return f'<div class="index"><ul class="rows">{rows}</ul><div class="look" aria-hidden="true">{look}</div></div>'
 
 
@@ -163,18 +189,18 @@ def price_cards(cards):
 
 # Home
 home = f'''
-<div class="hero">{pic('growth-lounge', 'A guest in a pink shirt and pale jacket listens at an evening event, framed by out-of-focus people', '100vw', eager=True)}<div class="wrap">
-<h1>Business is people. Show them.</h1>
-<div class="hero-row"><p class="lede">We’re a B2B agency of corporate videographers and photographers in London. We develop your idea, make it and get it seen.</p>
+<div class="hero">{pic('growth-lounge', 'A guest in a pink shirt and pale jacket listens at an evening event, framed by out-of-focus people', 'max(100vw, 150vh)', eager=True)}<div class="wrap">
+<p class="slogan">Business is people. Show them.</p>
+<div class="hero-row"><div><h1>Corporate video and photography in London</h1><p class="lede">We’re a small B2B agency. We develop your idea, make it and get it seen.</p></div>
 <div class="actions"><a class="btn" href="/contact">Start a project</a><a class="btn line" href="/work">See the work</a></div></div></div>
 </div>
 <section><div class="wrap"><p class="names">Our crew has filmed and photographed for Business Leader, RBC Wealth Management and Growth Partner.</p></div></section>
 <section class="flush"><div class="wrap">
 <div class="head"><h2>One small agency, from first thought to final post</h2><p>Most growing companies juggle a strategist, a photographer, a video team and someone to post it all. You brief us once and we carry it through.</p></div>
 <div class="method">
-<div>{pic('growth-talk', '', '(max-width:960px) 100vw, 33vw')}<h3 class="big">Idea</h3><p>We find the thing worth saying. You leave with a clear angle, a message people can repeat, and a plan for where it will live.</p></div>
-<div>{pic('studio-camera', '', '(max-width:960px) 100vw, 33vw')}<h3 class="big">Make</h3><p>We shoot photos and film together, so one day in your diary gives you a library of content that looks like one brand.</p></div>
-<div>{pic('growth-overhead', '', '(max-width:960px) 100vw, 33vw')}<h3 class="big">Share</h3><p>We cut it for each channel, caption it, schedule it and, if you want, post it for you. Good work that nobody sees is a waste of money.</p></div>
+<div>{pic('growth-talk', 'Two men deep in conversation at a business event', '(max-width:600px) 100vw, 50vw')}<h3 class="big">Idea</h3><p>We find the thing worth saying. You leave with a clear angle, a message people can repeat, and a plan for where it will live.</p></div>
+<div>{pic('studio-camera', 'A camera filming an interview in front of a branded backdrop', '(max-width:960px) 100vw, 33vw')}<h3 class="big">Make</h3><p>We shoot photos and film together, so one day in your diary gives you a library of content that looks like one brand.</p></div>
+<div>{pic('growth-overhead', 'Guests at an awards night seen from above, gathered in front of a screen', '(max-width:600px) 100vw, 74vw')}<h3 class="big">Share</h3><p>We cut it for each channel, caption it, schedule it and, if you want, post it for you. Good work that nobody sees is a waste of money.</p></div>
 </div></div></section>
 <section class="pale"><div class="wrap"><div class="head"><h2>Recent work</h2><p>Summits, awards nights, masterclasses and the people who run them.</p></div>{cases_grid(C.CASES)}</div></section>
 <section class="dark"><div class="wrap"><div class="head"><h2>What you can hire us for</h2><p>Take one piece or the whole lot.</p></div>{service_rows()}</div></section>
@@ -193,7 +219,7 @@ page('index', 'Corporate Videographer and Photographer London | Brand Human', C.
 # Services hub
 page('services', 'B2B Content Services in London | Brand Human',
      'Corporate photography, headshots, corporate video, event coverage, branding, social media and creative ideas from one small B2B agency in London.',
-     crumb_hero('Everything your company needs to be seen', 'Seven services, one team and one plan. Start with whichever solves today’s problem, and add the rest when you need it.')
+     crumb_hero('Content services for growing B2B companies', 'Seven services, one team and one plan. Start with whichever solves today’s problem, and add the rest when you need it.')
      + f'<section class="dark"><div class="wrap">{service_rows()}</div></section>'
      + f'''<section><div class="wrap"><div class="head"><h2>How a project runs</h2></div><div class="cols">
 <div><h3>First, we talk</h3><p>Tell us what the business needs to happen. We’ll ask who has to see it and what they should do next, then send a written quote.</p></div>
@@ -221,26 +247,30 @@ for s in C.SERVICES:
 
 # Work
 page('work', 'Our Work: Corporate Events, Portraits and Film | Brand Human',
-     'Case studies from Brand Human: the Business Leader Summit, Growth 500 at Sky Garden, team portraits for Growth Partner and an RBC Wealth Management masterclass.',
-     crumb_hero('Real rooms, real people, real deadlines', 'Four projects, with the brief, how the day ran and what the client got.')
+     'Case studies from Brand Human: the Business Leader Summit, Growth 500 at Sky Garden, Growth Partner team portraits and an RBC Wealth Management event.',
+     crumb_hero('Our work: real rooms, real people', 'Four projects, with the brief, how the day ran and what the client got.')
      + f'<section style="padding-top:0"><div class="wrap">{cases_grid(C.CASES, "h2")}</div></section>', [('Work', None)])
 
 for i, c in enumerate(C.CASES):
     nxt = C.CASES[(i + 1) % len(C.CASES)]
-    gal = ''.join(pic(n, a, '(max-width:600px) 100vw, 66vw', g) for n, a, g in c['gallery'])
-    body = (crumb_hero(c['h1'], c['lede'])
+    gal = ''.join(pic(n, a, ('50vw' if 'half' in g else '(max-width:600px) 100vw, ' + {'g12': '100vw', 'g8': '67vw', 'g7': '59vw', 'g5': '62vw', 'g4': '34vw'}.get(g, '50vw')), g) for n, a, g in c['gallery'])
+    body = (crumb_hero(c['h1'], c['lede'], '<p class="byline">By Brand Human. Published {PUBLISHED}. Updated {UPDATED}.</p>')
             + f'<div class="wrap bleed">{pic(c["hero"], c["hero_alt"], "100vw", eager=True)}</div>'
-            + '<section class="tight"><div class="wrap"><dl class="facts">' + ''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in c['facts']) + '</dl></div></section>'
+            + f'<section class="tight"><div class="wrap split answer"><h2>{c["q"]}</h2><p class="lede">{c["a"]}</p></div></section>'
+            + '<section class="tight flush"><div class="wrap"><dl class="facts">' + ''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in c['facts']) + '</dl></div></section>'
             + '<section style="padding-top:0"><div class="wrap split" style="align-items:start"><div class="prose">' + c['story'] + '</div>'
             + f'<div><h3 style="margin-bottom:14px">What the client got</h3><ul class="ticks">' + ''.join(f'<li>{x}</li>' for x in c['got']) + '</ul></div></div></section>'
             + f'<section style="padding-top:0"><div class="wrap"><div class="gallery">{gal}</div></div></section>'
+            + f'<section class="pale"><div class="wrap"><div class="head"><h2>Questions people ask</h2></div>{faq_html(c["faq"])}</div></section>'
             + f'<section class="pale"><div class="wrap"><div class="head"><h2>Next project</h2></div><div class="work">{case_card(nxt, True)}</div></div></section>')
-    ld = {'@type': 'CreativeWork', 'name': c['h1'], 'description': c['desc'], 'url': f'{SITE}/projects/{c["slug"]}', 'image': f'{SITE}/assets/img/{c["hero"]}.jpg', 'creator': {'@id': SITE + '/#org'}}
-    page('projects/' + c['slug'], c['title'], c['desc'], body, [('Work', '/work'), (c['name'], None)], extra=[ld], img=c['hero'])
+    links = ' and '.join(f'<a href="/{x}">{n}</a>' for x, n in c['see'])
+    body += f'<section class="pale"><div class="wrap"><p class="lede">Planning something similar? See {links}.</p></div></section>'
+    page('projects/' + c['slug'], c['title'], c['desc'], body, [('Work', '/work'), (c['name'], None)], [(c['q'], c['a'])] + c['faq'], img=c['hero'],
+         article={'headline': c['h1'], 'description': c['desc'], 'image': f'{SITE}/assets/img/{c["hero"]}.jpg'})
 
 # Pricing
 page('pricing', 'B2B Photography, Video and Content Prices | Brand Human',
-     'Corporate photography from £1,200, videography from £2,250 and content creation from £1,200. Clear starting prices from Brand Human, a B2B agency in London.',
+     'Corporate photography from £1,200, videography from £2,250 and content creation from £1,200. Clear starting prices from a small B2B agency in London.',
      crumb_hero('Clear prices, before the call', 'These are our starting prices. Your quote is fixed in writing before you book, and it lists exactly what you’ll receive.')
      + f'<section style="padding-top:0"><div class="wrap"><div class="head"><h2>Three places to start</h2><p>Planning, shooting and editing are included, with up to three rounds of changes.</p></div>{price_cards(C.PRICES)}</div></section>'
      + f'''<section class="dark"><div class="wrap split"><div><h2>Ideas and branding</h2></div><div><p class="lede">Creative direction, messaging and brand identity are quoted for each project, because a new founder and a 200-person company need very different things.</p><div class="actions"><a class="btn" href="/contact?service=Creative%20ideas">Ask for a quote</a></div></div></div></section>'''
@@ -248,8 +278,8 @@ page('pricing', 'B2B Photography, Video and Content Prices | Brand Human',
      [('Pricing', None)], C.PRICE_FAQ)
 
 # About
-page('about', 'About Brand Human | Independent B2B Agency, London', 'Brand Human is a small independent agency in London making corporate content that feels human: ideas, photography, film, branding and social for growing companies.',
-     crumb_hero('Small on purpose', 'Brand Human is an independent agency in London. We make B2B content that looks and sounds like it came from people, because it did.')
+page('about', 'About Brand Human | Independent B2B Agency, London', 'Brand Human is a small independent agency in London. We make ideas, photography, film, branding and social content that feels human for B2B companies.',
+     crumb_hero('About Brand Human', 'Small on purpose. Brand Human is an independent agency in London. We make B2B content that looks and sounds like it came from people, because it did.')
      + f'<div class="wrap bleed">{pic("monitor", "A camera monitor showing an interview being recorded against a branded backdrop", "100vw", eager=True)}</div>'
      + f'''<section><div class="wrap split" style="align-items:start"><div><h2>Why “human”?</h2></div><div class="prose">
 <p>Businesses buy from people they trust. Yet so much corporate content hides them behind stock photos, jargon and a stiff handshake.</p>
@@ -265,14 +295,14 @@ page('about', 'About Brand Human | Independent B2B Agency, London', 'Brand Human
      [('About', None)], extra=[{'@type': 'AboutPage', 'url': SITE + '/about', 'about': {'@id': SITE + '/#org'}}])
 
 # FAQ
-allfaq = C.HOME_FAQ + C.MORE_FAQ
+allfaq = C.MORE_FAQ
 page('faq', 'Questions About Hiring a B2B Content Agency | Brand Human', 'Straight answers on cost, timings, usage rights, revisions, confidentiality and what to send when you hire Brand Human for B2B content in London.',
-     crumb_hero('Questions, answered', 'If yours isn’t here, <a href="/contact">ask us</a>. We reply within one working day.') + f'<section style="padding-top:0"><div class="wrap">{faq_html(allfaq)}</div></section>', [('Questions', None)], allfaq)
+     crumb_hero('Questions about working with us', 'For costs, see <a href="/pricing">our prices</a>. If your question isn’t here, <a href="/contact">ask us</a> and we’ll reply within one working day.') + f'<section style="padding-top:0"><div class="wrap">{faq_html(allfaq)}</div></section>', [('Questions', None)], allfaq)
 
 # Contact
 opts = ''.join(f'<option>{o}</option>' for o in [strip(s['name']) for s in C.SERVICES] + ['Not sure yet'])
 page('contact', 'Contact Brand Human | Start a B2B Content Project', 'Tell Brand Human about your photography, video, branding or social media project. We reply within one working day with next steps and a written quote.',
-     crumb_hero('Tell us what you need', 'A few lines is plenty. We reply within one working day.')
+     crumb_hero('Contact us about your project', 'A few lines is plenty. We reply within one working day.')
      + f'''<section style="padding-top:0"><div class="wrap contact">
 <form class="form" id="enquiry" data-endpoint="{FORM_ENDPOINT}" action="mailto:{EMAIL}" method="post" enctype="text/plain" novalidate>
 <div class="field"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required></div>
@@ -301,28 +331,29 @@ def text_page(path, title, desc, h1, lede, sections, name):
     page(path, title, desc, crumb_hero(h1, lede) + f'<section style="padding-top:0"><div class="wrap with-toc"><nav aria-label="On this page"><ul class="toc">{toc}</ul></nav><div class="prose">{prose}</div></div></section>', [(name, None)], cta=False)
 
 text_page('terms', 'Terms of Business | Brand Human', 'Brand Human’s terms for photography, video, branding and social media: booking, payment, cancellation, revisions, usage rights and confidentiality.', 'Terms of business', f'Written to be read. Last updated {P.UPDATED}.', P.TERMS, 'Terms')
-text_page('privacy', 'Privacy and Cookies | Brand Human', 'What personal data Brand Human collects, why, how long we keep it and your rights under UK GDPR. This website sets no cookies.', 'Privacy and cookies', f'This website sets no cookies and runs no trackers. Last updated {P.UPDATED}.', P.PRIVACY, 'Privacy and cookies')
-text_page('policies', 'Company Policies for Clients and Procurement | Brand Human', 'Brand Human’s policies on health and safety, equality, safeguarding, data security, AI, sustainability, modern slavery, bribery and complaints.', 'How we work, in writing', f'The policies that clients and procurement teams ask for, all in one place. Last updated {P.UPDATED}.', P.POLICIES, 'Policies')
-text_page('accessibility', 'Accessibility | Brand Human', 'How Brand Human makes its website and its content accessible, and how to tell us if something doesn’t work for you.', 'Accessibility', f'We want everyone to be able to use this site and our work. Last updated {P.UPDATED}.', P.ACCESS, 'Accessibility')
+text_page('privacy', 'Privacy and Cookies | Brand Human', 'What personal data Brand Human collects, why we use it, how long we keep it and your rights under UK data protection law. This website sets no cookies.', 'Privacy and cookies', f'This website sets no cookies and runs no trackers. Last updated {P.UPDATED}.', P.PRIVACY, 'Privacy and cookies')
+text_page('policies', 'Company Policies for Clients and Procurement | Brand Human', 'Brand Human’s policies on health and safety, equality, safeguarding, data security, AI, sustainability, modern slavery, bribery and complaints.', 'Our policies, in writing', f'The policies that clients and procurement teams ask for, all in one place. Last updated {P.UPDATED}.', P.POLICIES, 'Policies')
+text_page('accessibility', 'Accessibility | Brand Human', 'How Brand Human makes its website and its content accessible, what we test for, and how to tell us if something on the site or a shoot doesn’t work for you.', 'Accessibility', f'We want everyone to be able to use this site and our work. Last updated {P.UPDATED}.', P.ACCESS, 'Accessibility')
 
-page('404', 'Page not found | Brand Human', 'That page doesn’t exist.', crumb_hero('That page isn’t here', 'It may have moved, or the link may be wrong.', '<div class="actions"><a class="btn" href="/">Go to the home page</a><a class="btn line" href="/work">See the work</a></div>') + '<section class="tight"></section>', noindex=True, cta=False)
+page('404', 'Page not found | Brand Human', 'That page doesn’t exist.', crumb_hero('That page isn’t here', 'It may have moved, or the link may be wrong.', '<div class="actions"><a class="btn" href="/">Go to the home page</a><a class="btn line" href="/work">See the work</a></div>') , noindex=True, cta=False)
 
 # The old case-study template was public, so keep its address working
 open(os.path.join(ROOT, 'project.html'), 'w').write('<!doctype html><html lang="en-GB"><meta charset="utf-8"><title>Moved | Brand Human</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=/work"><p><a href="/work">This page has moved to Work</a></p></html>\n')
 
 # Discovery files
-open(os.path.join(ROOT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>\n' for u, _, _ in PAGES) + '</urlset>\n')
-bots = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot', 'Applebot-Extended', 'Bingbot', 'CCBot', 'meta-externalagent', 'Amazonbot', 'DuckAssistBot', 'MistralAI-User']
+open(os.path.join(ROOT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{u}</loc><lastmod>{m}</lastmod></url>\n' for u, _, _, m in PAGES) + '</urlset>\n')
+bots = ['Googlebot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot', 'Applebot-Extended', 'Bingbot', 'CCBot', 'meta-externalagent', 'Amazonbot', 'DuckAssistBot', 'MistralAI-User']
 open(os.path.join(ROOT, 'robots.txt'), 'w').write('# Search engines and AI assistants are welcome.\nUser-agent: *\nAllow: /\n\n' + '\n'.join('User-agent: ' + b for b in bots) + f'\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
 
-L = [f'# Brand Human\n\n> {C.ONE_LINE}\n', f'Website: {SITE}\nEmail: {EMAIL}\nInstagram: {INSTA}\nArea: London, and across the UK by arrangement\nClients: startups, SMEs and in-house marketing teams\nReply time: within one working day\nLast updated: {TODAY}\n', '## Services\n']
+L = [f'# Brand Human\n\n> {C.ONE_LINE}\n', f'Website: {SITE}\nEmail: {EMAIL}\nInstagram: {INSTA}\nArea: London, and across the UK by arrangement\nClients: startups, SMEs and in-house marketing teams\nReply time: within one working day\nLast updated: {max(p[3] for p in PAGES)}\n', '## Services\n']
 L += [f'- [{strip(s["name"])}]({SITE}/{s["slug"]}): {s["desc"]}' for s in C.SERVICES]
 L += ['\n## Starting prices (GBP)\n']
 for label, cards in (('Starting price', C.PRICES),):
     L += [f'- {strip(c["name"])}: {strip(c["price"])}, {strip(c["unit"])}. {"; ".join(strip(x) for x in c["items"])}.' for c in cards]
 L += ['- Creative ideas and branding: quoted per project.', '- Every project gets a written quote before booking.', '\n## Case studies\n']
 L += [f'- [{c["name"]}]({SITE}/projects/{c["slug"]}): {c["desc"]}' for c in C.CASES]
-L += ['\n## Common questions\n'] + [f'### {strip(q)}\n\n{strip(a)}\n' for q, a in allfaq + C.PRICE_FAQ]
-L += ['## Policies and contact\n'] + [f'- [{t.split(" | ")[0]}]({u}): {d}' for u, t, d in PAGES if any(u.endswith(x) for x in ('/terms', '/privacy', '/policies', '/accessibility', '/contact', '/pricing', '/about'))]
+L += ['\n## Common questions\n'] + [f'### {strip(q)}\n\n{strip(a)}\n' for q, a in C.HOME_FAQ + C.MORE_FAQ + C.PRICE_FAQ]
+L += ['## Policies and contact\n'] + [f'- [{t.split(" | ")[0]}]({u}): {d}' for u, t, d, _ in PAGES if any(u.endswith(x) for x in ('/terms', '/privacy', '/policies', '/accessibility', '/contact', '/pricing', '/about'))]
 open(os.path.join(ROOT, 'llms.txt'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
+json.dump(DATES, open(DATES_FILE, 'w'), indent=1)
 print(len(PAGES), 'pages built')
