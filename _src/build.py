@@ -18,13 +18,8 @@ INSTA = 'https://www.instagram.com/brandhuman.london/'
 FORM_ENDPOINT = ''  # Paste a Formspree URL here (https://formspree.io/f/xxxx) and rebuild to send enquiries directly
 TODAY = date.today().isoformat()
 DIMS = json.load(open(os.path.join(HERE, 'dims.json')))
-VER = TODAY.replace('-', '') + 'a'
+VER = TODAY.replace('-', '') + 'b'
 PAGES = []
-
-LOGO = ('<svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="{bg}"/>'
-        '<g fill="{fg}" font-family="Archivo,Arial,sans-serif" font-weight="900" font-size="8" font-stretch="100%" text-anchor="middle" letter-spacing="-.2">'
-        '<text x="23" y="22">BRAND</text><text x="23" y="31">HUMAN.</text></g></svg>')
-
 
 def pic(name, alt, sizes='100vw', cls='', eager=False):
     if name.startswith('team-'):
@@ -72,8 +67,8 @@ def page(path, title, desc, body, crumbs=(), faqs=(), extra=(), home=False, noin
     ld = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     nav = ''.join(f'<li><a href="{u}"{" aria-current=" + chr(34) + "page" + chr(34) if u == "/" + path else ""}>{n}</a></li>'
                   for n, u in [('Work', '/work'), ('Services', '/services'), ('Pricing', '/pricing'), ('About', '/about')])
-    end = '' if not cta else '''
-<section class="cta signal"><div class="wrap">
+    end = '' if not cta else f'''
+<section class="cta"><div class="wrap">
 <h2>Bring us the idea. Or just the problem.</h2>
 <div class="actions"><a class="btn" href="/contact">Start a project</a><a class="btn line" href="/pricing">See prices</a></div>
 </div></section>'''
@@ -96,19 +91,20 @@ def page(path, title, desc, body, crumbs=(), faqs=(), extra=(), home=False, noin
 <meta property="og:image" content="{ogimg}">
 <meta property="og:locale" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="{'#ff4d21' if home else '#f4f6f1'}">
+<meta name="theme-color" content="{'#000000' if home else '#eceef2'}">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css?v={VER}">
 <script type="application/ld+json">{ld}</script>
 <noscript><style>.menu-btn{{display:none!important}}.bar{{flex-wrap:wrap}}.nav{{display:flex!important;flex-wrap:wrap}}</style></noscript>
 </head>
 <body{'' if home else ' class="inner"'}>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><div class="wrap bar">
-<a class="logo" href="/" aria-label="Brand Human, home">{LOGO.format(bg='#11140f', fg='#fff')}<span>Brand Human</span></a>
+<header class="site-header"><div class="bar">
+<a class="logo" href="/" aria-label="Brand Human, home">Brand Human</a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
 <nav aria-label="Main"><ul class="nav" id="nav">{nav}<li><a class="btn" href="/contact">Start a project</a></li></ul></nav>
 </div></header>
@@ -117,7 +113,7 @@ def page(path, title, desc, body, crumbs=(), faqs=(), extra=(), home=False, noin
 </main>
 <footer class="site-footer"><div class="wrap">
 <div class="foot">
-<div><a class="logo" href="/" aria-label="Brand Human, home">{LOGO.format(bg='#8fa88a', fg='#11140f')}<span>Brand Human</span></a>
+<div><a class="logo" href="/" aria-label="Brand Human, home">Brand Human</a>
 <p>An independent B2B content agency in London. We develop the idea, make it, and get it seen.</p></div>
 <div><h2>Services</h2><ul>{svc}</ul></div>
 <div><h2>Agency</h2><ul><li><a href="/work">Work</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/about">About</a></li><li><a href="/faq">Questions</a></li><li><a href="/contact">Contact</a></li></ul></div>
@@ -152,7 +148,9 @@ def cases_grid(cs):
 
 
 def service_rows():
-    return '<ul class="rows">' + ''.join(f'<li><a href="/{s["slug"]}"><b>{s["name"]}</b><span>{s["row"]}</span></a></li>' for s in C.SERVICES) + '</ul>'
+    rows = ''.join(f'<li><a href="/{s["slug"]}"><b>{s["name"]}</b><span>{s["row"]}</span></a></li>' for s in C.SERVICES)
+    look = ''.join(f'<div{" class=" + chr(34) + "on" + chr(34) if i == 0 else ""}>{pic(s["img"], "", "34vw")}<p>{s["row"]}</p></div>' for i, s in enumerate(C.SERVICES))
+    return f'<div class="index"><ul class="rows">{rows}</ul><div class="look" aria-hidden="true">{look}</div></div>'
 
 
 def price_cards(cards):
@@ -165,19 +163,18 @@ def price_cards(cards):
 
 # Home
 home = f'''
-<div class="hero"><div class="wrap">
+<div class="hero">{pic('growth-lounge', 'A guest in a pink shirt and pale jacket listens at an evening event, framed by out-of-focus people', '100vw', eager=True)}<div class="wrap">
 <h1>Business is people. Show them.</h1>
-<div class="hero-row"><p class="lede">Brand Human is an independent B2B content agency in London. We develop your idea, shoot it and get it seen, with photography, video, branding and social for startups and SMEs.</p>
+<div class="hero-row"><p class="lede">We’re an independent B2B content agency in London. We develop your idea, film and photograph it, and get it seen.</p>
 <div class="actions"><a class="btn" href="/contact">Start a project</a><a class="btn line" href="/work">See the work</a></div></div></div>
-<div class="hero-img"><div class="wrap">{pic('summit-panel', 'Five speakers laughing during a panel on stage at the Business Leader Summit, in front of large illuminated letters', '100vw', eager=True)}</div></div>
 </div>
-<section class="tight"><div class="wrap"><p class="names"><span>Our crew has filmed and photographed for</span> Business Leader, RBC Wealth Management <span>and</span> Growth Partner<span>, on main stages, in boardrooms and at the top of the Walkie-Talkie.</span></p></div></section>
+<section><div class="wrap"><p class="names">Our crew has filmed and photographed for Business Leader, RBC Wealth Management and Growth Partner.</p></div></section>
 <section class="flush"><div class="wrap">
 <div class="head"><h2>One small agency, from first thought to final post</h2><p>Most growing companies juggle a strategist, a photographer, a video team and someone to post it all. You brief us once and we carry it through.</p></div>
 <div class="method">
-<div><p class="big">Idea</p><p>We find the thing worth saying. You leave with a clear angle, a message people can repeat, and a plan for where it will live.</p></div>
-<div><p class="big">Make</p><p>We shoot photos and film together, so one day in your diary gives you a library of content that looks like one brand.</p></div>
-<div><p class="big">Share</p><p>We cut it for each channel, caption it, schedule it and, if you want, post it for you. Good work that nobody sees is a waste of money.</p></div>
+<div>{pic('growth-talk', '', '(max-width:960px) 100vw, 33vw')}<p class="big">Idea</p><p>We find the thing worth saying. You leave with a clear angle, a message people can repeat, and a plan for where it will live.</p></div>
+<div>{pic('studio-camera', '', '(max-width:960px) 100vw, 33vw')}<p class="big">Make</p><p>We shoot photos and film together, so one day in your diary gives you a library of content that looks like one brand.</p></div>
+<div>{pic('growth-overhead', '', '(max-width:960px) 100vw, 33vw')}<p class="big">Share</p><p>We cut it for each channel, caption it, schedule it and, if you want, post it for you. Good work that nobody sees is a waste of money.</p></div>
 </div></div></section>
 <section class="pale"><div class="wrap"><div class="head"><h2>Recent work</h2><p>Summits, awards nights, masterclasses and the people who run them.</p></div>{cases_grid(C.CASES)}</div></section>
 <section class="dark"><div class="wrap"><div class="head"><h2>What you can hire us for</h2><p>Take one piece or the whole lot.</p></div>{service_rows()}</div></section>
@@ -216,7 +213,7 @@ for s in C.SERVICES:
             + f'<div class="wrap bleed">{pic(s["img"], s["alt"], "100vw", eager=True)}</div>'
             + f'<section><div class="wrap split" style="align-items:start"><div><h2>{s["what_h"]}</h2>' + ''.join(f'<p>{p}</p>' for p in s['what'])
             + '</div><ul class="ticks">' + ''.join(f'<li><strong>{a}.</strong> {b[0].upper() + b[1:]}</li>' for a, b in s['list']) + '</ul></div></section>'
-            + f'<section class="signal tight"><div class="wrap head" style="margin:0"><h2>{s["price_h"]}</h2><div><p>{s["price"]}</p><div class="actions" style="margin-top:22px"><a class="btn" href="/pricing">See prices</a></div></div></div></section>'
+            + f'<section class="flush"><div class="wrap head" style="margin-bottom:0"><h2>{s["price_h"]}</h2><div><p>{s["price"]}</p><div class="actions" style="margin-top:22px"><a class="btn" href="/pricing">See prices</a></div></div></div></section>'
             + f'<section><div class="wrap"><div class="head"><h2>Seen in action</h2></div><div class="work">{case_card(case, True)}<div class="case" style="align-self:end"><p class="lede">{case["why"]}</p></div></div></div></section>'
             + f'<section class="pale"><div class="wrap"><div class="head"><h2>Questions we get asked</h2></div>{faq_html(faqs)}</div></section>')
     page(s['slug'], s['title'], s['desc'], body, [('Services', '/services'), (s['name'], None)], faqs, [ld], img=s['img'])
@@ -259,7 +256,7 @@ page('about', 'About Brand Human | Independent B2B Agency, London', 'Brand Human
 <p>Businesses buy from people they trust. Yet so much corporate content hides them behind stock photos, jargon and a stiff handshake.</p>
 <p>We do the opposite. We point the camera at the people who do the work, ask better questions, and light them the way a magazine would.</p>
 <p>The result is still professional. It just feels like someone is there.</p></div></div></section>
-<section class="dark"><div class="wrap"><div class="head"><h2>How we’re set up</h2></div><div class="cols" style="--ink:#fff">
+<section class="dark"><div class="wrap"><div class="head"><h2>How we’re set up</h2></div><div class="cols">
 <div><h3>One lead per project</h3><p>The person who plans your project is there on the day and answers your emails afterwards.</p></div>
 <div><h3>A crew that fits</h3><p>We keep the core small and bring in the camera, sound, design and editing people each job needs. You don’t pay for a big office.</p></div>
 <div><h3>Photo and film together</h3><p>We plan both from the start, so your stills, main film and social clips share one look and usually one day.</p></div>

@@ -14,6 +14,16 @@
   });
   window.matchMedia('(min-width: 961px)').addEventListener('change', function (e) { if (e.matches) setMenu(false); });
 
+  // Service index: show the picture for the service being pointed at
+  document.querySelectorAll('.index').forEach(function (index) {
+    var looks = index.querySelectorAll('.look > div');
+    index.querySelectorAll('.rows a').forEach(function (link, i) {
+      function show() { looks.forEach(function (l, n) { l.classList.toggle('on', n === i); }); }
+      link.addEventListener('pointerenter', show);
+      link.addEventListener('focus', show);
+    });
+  });
+
   var form = document.getElementById('enquiry');
   if (!form) return;
   var status = form.querySelector('.status');
