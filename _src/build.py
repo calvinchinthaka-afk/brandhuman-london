@@ -18,7 +18,7 @@ INSTA = 'https://www.instagram.com/brandhuman.london/'
 FORM_ENDPOINT = ''  # Paste a Formspree URL here (https://formspree.io/f/xxxx) and rebuild to send enquiries directly
 TODAY = date.today().isoformat()
 DIMS = json.load(open(os.path.join(HERE, 'dims.json')))
-VER = TODAY.replace('-', '') + 'c'
+VER = TODAY.replace('-', '') + 'd'
 PAGES = []
 
 def pic(name, alt, sizes='100vw', cls='', eager=False):
@@ -185,7 +185,7 @@ home = f'''
 <div><h3>Marketing teams of one</h3><p>You have the plan and no pair of hands to make it. We’ll be your crew, your editor and your second opinion.</p></div>
 </div></div></section>
 <section class="flush"><div class="wrap split">{pic('studio-interview', 'An interview being filmed against a branded backdrop, seen from behind the camera and lights', '(max-width:960px) 100vw, 50vw', 'tall')}
-<div><h2>Prices you can see before you call</h2><p class="lede">Photography starts at £750 for a half day. Video starts at £1,200, including the edit and captions. Monthly content starts at £495.</p><p>Every project gets a written quote before you commit to anything.</p><div class="actions"><a class="btn" href="/pricing">See all prices</a></div></div></div></section>
+<div><h2>Prices you can see before you call</h2><p class="lede">Photography starts at £1,200, videography at £2,250 and content creation at £1,200.</p><p>Every project gets a written quote before you commit to anything.</p><div class="actions"><a class="btn" href="/pricing">See prices</a></div></div></div></section>
 <section class="pale"><div class="wrap"><div class="head"><h2>Good questions</h2></div>{faq_html(C.HOME_FAQ)}</div></section>
 '''
 page('index', 'Corporate Videographer and Photographer London | Brand Human', C.META_HOME, home, faqs=C.HOME_FAQ, home=True)
@@ -240,11 +240,9 @@ for i, c in enumerate(C.CASES):
 
 # Pricing
 page('pricing', 'B2B Photography, Video and Content Prices | Brand Human',
-     'Corporate photography from £750, B2B video from £1,200 and monthly content from £495. Clear starting prices from Brand Human, a B2B content agency in London.',
+     'Corporate photography from £1,200, videography from £2,250 and content creation from £1,200. Clear starting prices from Brand Human, a B2B agency in London.',
      crumb_hero('Clear prices, before the call', 'These are our starting prices. Your quote is fixed in writing before you book, and it lists exactly what you’ll receive.')
-     + f'<section style="padding-top:0"><div class="wrap"><div class="head"><h2>Video</h2><p>Filming, editing, colour, sound and captions are included.</p></div>{price_cards(C.P_VIDEO)}</div></section>'
-     + f'<section class="pale"><div class="wrap"><div class="head"><h2>Photography</h2><p>Events, headshots, teams and workplaces, with edited pictures and a licence to use them.</p></div>{price_cards(C.P_PHOTO)}</div></section>'
-     + f'<section><div class="wrap"><div class="head"><h2>Monthly content</h2><p>Regular photos and short videos for LinkedIn, Instagram and your website. Each visit is up to two hours, within the M25.</p></div>{price_cards(C.P_MONTH)}<p class="soft" style="margin-top:22px">Three-month minimum, then rolling monthly with four weeks’ notice. Short videos are up to 30 seconds each. Unused visits don’t roll over.</p></div></section>'
+     + f'<section style="padding-top:0"><div class="wrap"><div class="head"><h2>Three places to start</h2><p>Planning, shooting and editing are included, with up to three rounds of changes.</p></div>{price_cards(C.PRICES)}</div></section>'
      + f'''<section class="dark"><div class="wrap split"><div><h2>Ideas and branding</h2></div><div><p class="lede">Creative direction, messaging and brand identity are quoted for each project, because a new founder and a 200-person company need very different things.</p><div class="actions"><a class="btn" href="/contact?service=Creative%20ideas">Ask for a quote</a></div></div></div></section>'''
      + f'<section class="pale"><div class="wrap"><div class="head"><h2>About the money</h2></div>{faq_html(C.PRICE_FAQ)}</div></section>',
      [('Pricing', None)], C.PRICE_FAQ)
@@ -272,7 +270,7 @@ page('faq', 'Questions About Hiring a B2B Content Agency | Brand Human', 'Straig
      crumb_hero('Questions, answered', 'If yours isn’t here, <a href="/contact">ask us</a>. We reply within one working day.') + f'<section style="padding-top:0"><div class="wrap">{faq_html(allfaq)}</div></section>', [('Questions', None)], allfaq)
 
 # Contact
-opts = ''.join(f'<option>{o}</option>' for o in [strip(s['name']) for s in C.SERVICES] + ['Monthly content', 'Not sure yet'])
+opts = ''.join(f'<option>{o}</option>' for o in [strip(s['name']) for s in C.SERVICES] + ['Not sure yet'])
 page('contact', 'Contact Brand Human | Start a B2B Content Project', 'Tell Brand Human about your photography, video, branding or social media project. We reply within one working day with next steps and a written quote.',
      crumb_hero('Tell us what you need', 'A few lines is plenty. We reply within one working day.')
      + f'''<section style="padding-top:0"><div class="wrap contact">
@@ -282,7 +280,7 @@ page('contact', 'Contact Brand Human | Start a B2B Content Project', 'Tell Brand
 <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
 <div class="field"><label for="service">What do you need?</label><select id="service" name="service">{opts}</select></div>
 <div class="field"><label for="date">Date (if you have one)</label><input id="date" name="date" type="date"></div>
-<div class="field"><label for="budget">Budget</label><select id="budget" name="budget"><option>Not sure yet</option><option>Under £1,000</option><option>£1,000 to £2,500</option><option>£2,500 to £5,000</option><option>£5,000 to £10,000</option><option>Over £10,000</option></select></div>
+<div class="field"><label for="budget">Budget</label><select id="budget" name="budget"><option>Not sure yet</option><option>£1,200 to £2,500</option><option>£2,500 to £5,000</option><option>£5,000 to £10,000</option><option>Over £10,000</option></select></div>
 <div class="field full"><label for="message">About the project</label><textarea id="message" name="message" required></textarea></div>
 <div class="hp" aria-hidden="true"><input name="_gotcha" tabindex="-1" autocomplete="off" aria-label="Leave empty"></div>
 <div class="actions full"><button class="btn" type="submit">{'Send enquiry' if FORM_ENDPOINT else 'Email us this brief'}</button><button class="btn line" type="button" id="copy">Copy the brief</button></div>
@@ -302,7 +300,7 @@ def text_page(path, title, desc, h1, lede, sections, name):
     prose = ''.join(f'<h2 id="{i}">{t}</h2>{b}' for i, t, b in sections)
     page(path, title, desc, crumb_hero(h1, lede) + f'<section style="padding-top:0"><div class="wrap with-toc"><nav aria-label="On this page"><ul class="toc">{toc}</ul></nav><div class="prose">{prose}</div></div></section>', [(name, None)], cta=False)
 
-text_page('terms', 'Terms of Business | Brand Human', 'Brand Human’s terms for photography, video, branding and monthly content: booking, payment, cancellation, revisions, usage rights and confidentiality.', 'Terms of business', f'Written to be read. Last updated {P.UPDATED}.', P.TERMS, 'Terms')
+text_page('terms', 'Terms of Business | Brand Human', 'Brand Human’s terms for photography, video, branding and social media: booking, payment, cancellation, revisions, usage rights and confidentiality.', 'Terms of business', f'Written to be read. Last updated {P.UPDATED}.', P.TERMS, 'Terms')
 text_page('privacy', 'Privacy and Cookies | Brand Human', 'What personal data Brand Human collects, why, how long we keep it and your rights under UK GDPR. This website sets no cookies.', 'Privacy and cookies', f'This website sets no cookies and runs no trackers. Last updated {P.UPDATED}.', P.PRIVACY, 'Privacy and cookies')
 text_page('policies', 'Company Policies for Clients and Procurement | Brand Human', 'Brand Human’s policies on health and safety, equality, safeguarding, data security, AI, sustainability, modern slavery, bribery and complaints.', 'How we work, in writing', f'The policies that clients and procurement teams ask for, all in one place. Last updated {P.UPDATED}.', P.POLICIES, 'Policies')
 text_page('accessibility', 'Accessibility | Brand Human', 'How Brand Human makes its website and its content accessible, and how to tell us if something doesn’t work for you.', 'Accessibility', f'We want everyone to be able to use this site and our work. Last updated {P.UPDATED}.', P.ACCESS, 'Accessibility')
@@ -320,8 +318,8 @@ open(os.path.join(ROOT, 'robots.txt'), 'w').write('# Search engines and AI assis
 L = [f'# Brand Human\n\n> {C.ONE_LINE}\n', f'Website: {SITE}\nEmail: {EMAIL}\nInstagram: {INSTA}\nArea: London, and across the UK by arrangement\nClients: startups, SMEs and in-house marketing teams\nReply time: within one working day\nLast updated: {TODAY}\n', '## Services\n']
 L += [f'- [{strip(s["name"])}]({SITE}/{s["slug"]}): {s["desc"]}' for s in C.SERVICES]
 L += ['\n## Starting prices (GBP)\n']
-for label, cards in (('Video', C.P_VIDEO), ('Photography', C.P_PHOTO), ('Monthly content', C.P_MONTH)):
-    L += [f'- {label}, {strip(c["name"])}: {strip(c["price"])}, {strip(c["unit"])}. {"; ".join(strip(x) for x in c["items"])}.' for c in cards]
+for label, cards in (('Starting price', C.PRICES),):
+    L += [f'- {strip(c["name"])}: {strip(c["price"])}, {strip(c["unit"])}. {"; ".join(strip(x) for x in c["items"])}.' for c in cards]
 L += ['- Creative ideas and branding: quoted per project.', '- Every project gets a written quote before booking.', '\n## Case studies\n']
 L += [f'- [{c["name"]}]({SITE}/projects/{c["slug"]}): {c["desc"]}' for c in C.CASES]
 L += ['\n## Common questions\n'] + [f'### {strip(q)}\n\n{strip(a)}\n' for q, a in allfaq + C.PRICE_FAQ]
