@@ -92,26 +92,41 @@
  "terms": {
   "published": "2026-12-25",
   "updated": "2026-12-25",
-  "hash": "13beeea9bf3b4d5f"
+  "hash": "5a268c5be0941bb4"
  },
  "privacy": {
   "published": "2026-12-25",
   "updated": "2026-12-25",
-  "hash": "368c3cf9706fdf69"
+  "hash": "ba38380b9d77403b"
  },
  "policies": {
   "published": "2026-12-25",
   "updated": "2026-12-25",
-  "hash": "052ef60f02a4f7a9"
+  "hash": "d7136871627d0fe6"
  },
  "accessibility": {
   "published": "2026-12-25",
   "updated": "2026-12-25",
-  "hash": "344a5f220fec4b86"
+  "hash": "8e7bfb5edd7a893b"
  },
  "404": {
   "published": "2026-12-25",
   "updated": "2026-12-25",
   "hash": "4d118c4fdbf1b4b7"
+ },
+ "image-and-ai-policy": {
+  "published": "2026-12-25",
+  "updated": "2026-12-25",
+  "hash": "0b4fad034e27f3d5"
+ },
+ "sustainability": {
+  "published": "2026-12-25",
+  "updated": "2026-12-25",
+  "hash": "17ac46339bfbd8e1"
+ },
+ "suppliers": {
+  "published": "2026-12-25",
+  "updated": "2026-12-25",
+  "hash": "51204f37aada3dc7"
  }
 }

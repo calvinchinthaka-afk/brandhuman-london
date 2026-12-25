@@ -18,7 +18,7 @@ INSTA = 'https://www.instagram.com/brandhuman.london/'
 FORM_ENDPOINT = ''  # Paste a Formspree URL here (https://formspree.io/f/xxxx) and rebuild to send enquiries directly
 TODAY = date.today().isoformat()
 DIMS = json.load(open(os.path.join(HERE, 'dims.json')))
-VER = TODAY.replace('-', '') + 'i'
+VER = TODAY.replace('-', '') + 'k'
 PAGES = []
 # Published and updated dates. 'updated' only moves when the words on a page really change.
 DATES_FILE = os.path.join(HERE, 'dates.json')
@@ -143,7 +143,7 @@ def page(path, title, desc, body, crumbs=(), faqs=(), extra=(), home=False, noin
 <p>An independent B2B content agency in London. We develop the idea, make it, and get it seen.</p></div>
 <div><h2>Services</h2><ul>{svc}</ul></div>
 <div><h2>Agency</h2><ul><li><a href="/work">Work</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/about">About</a></li><li><a href="/faq">Questions</a></li><li><a href="/contact">Contact</a></li></ul></div>
-<div><h2>The small print</h2><ul><li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/privacy#cookies">Cookies</a></li><li><a href="/accessibility">Accessibility</a></li><li><a href="/policies#images">Image and AI use</a></li><li><a href="/policies">All policies</a></li></ul></div>
+<div><h2>The small print</h2><ul><li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/privacy#cookies">Cookies</a></li><li><a href="/accessibility">Accessibility</a></li><li><a href="/image-and-ai-policy">Image and AI use</a></li><li><a href="/sustainability">Sustainability</a></li><li><a href="/suppliers">Supplier information</a></li><li><a href="/policies">All policies</a></li></ul></div>
 </div>
 <div class="base"><span>© {date.today().year} Brand Human, London</span><span><a href="mailto:{EMAIL}">{EMAIL}</a></span><span><a href="{INSTA}" rel="noopener">Instagram</a></span></div>
 </div></footer>
@@ -332,8 +332,12 @@ def text_page(path, title, desc, h1, lede, sections, name):
 
 text_page('terms', 'Terms of Business | Brand Human', 'Brand Human’s terms for photography, video, branding and social media: booking, payment, cancellation, revisions, usage rights and confidentiality.', 'Terms of business', f'Written to be read. Last updated {P.UPDATED}.', P.TERMS, 'Terms')
 text_page('privacy', 'Privacy and Cookies | Brand Human', 'What personal data Brand Human collects, why we use it, how long we keep it and your rights under UK data protection law. This website sets no cookies.', 'Privacy and cookies', f'This website sets no cookies and runs no trackers. Last updated {P.UPDATED}.', P.PRIVACY, 'Privacy and cookies')
-text_page('policies', 'Company Policies for Clients and Procurement | Brand Human', 'Brand Human’s policies on health and safety, equality, safeguarding, data security, AI, sustainability, modern slavery, bribery and complaints.', 'Our policies, in writing', f'The policies that clients and procurement teams ask for, all in one place. Last updated {P.UPDATED}.', P.POLICIES, 'Policies')
+text_page('policies', 'Company Policies for Clients and Procurement | Brand Human', 'Brand Human’s policies on health and safety, equality, risk assessments, safeguarding, data security, AI, insurance, modern slavery and complaints.', 'Our policies, in writing', f'The policies that clients and procurement teams ask for, all in one place. Last updated {P.UPDATED}.', P.POLICIES, 'Policies')
 text_page('accessibility', 'Accessibility | Brand Human', 'How Brand Human makes its website and its content accessible, what we test for, and how to tell us if something on the site or a shoot doesn’t work for you.', 'Accessibility', f'We want everyone to be able to use this site and our work. Last updated {P.UPDATED}.', P.ACCESS, 'Accessibility')
+
+text_page('image-and-ai-policy', 'Image and AI Policy | Brand Human', 'Who owns Brand Human’s photographs and films, what you can share, what needs a licence, how to have a picture removed, and how we use AI in our work.', 'Image and AI policy', f'What you can do with our pictures, and what we do with AI. Last updated {P.UPDATED}.', P.IMAGES, 'Image and AI policy')
+text_page('sustainability', 'Sustainability Statement | Brand Human', 'What Brand Human does to lower the impact of photo and video shoots, how we treat people, how we run the business, and what we haven’t done yet.', 'Sustainability statement', f'What we do now, and what we don’t. Last updated {P.UPDATED}.', P.GREEN, 'Sustainability')
+text_page('suppliers', 'Supplier Information for Procurement Teams | Brand Human', 'Setting up Brand Human as a supplier: business details, how to buy, VAT, insurance, policies to download and the documents we can send for your forms.', 'Supplier information', f'For anyone who needs to add us to their supplier list. Last updated {P.UPDATED}.', P.SUPPLIER, 'Supplier information')
 
 page('404', 'Page not found | Brand Human', 'That page doesn’t exist.', crumb_hero('That page isn’t here', 'It may have moved, or the link may be wrong.', '<div class="actions"><a class="btn" href="/">Go to the home page</a><a class="btn line" href="/work">See the work</a></div>') , noindex=True, cta=False)
 
@@ -353,7 +357,7 @@ for label, cards in (('Starting price', C.PRICES),):
 L += ['- Creative ideas and branding: quoted per project.', '- Every project gets a written quote before booking.', '\n## Case studies\n']
 L += [f'- [{c["name"]}]({SITE}/projects/{c["slug"]}): {c["desc"]}' for c in C.CASES]
 L += ['\n## Common questions\n'] + [f'### {strip(q)}\n\n{strip(a)}\n' for q, a in C.HOME_FAQ + C.MORE_FAQ + C.PRICE_FAQ]
-L += ['## Policies and contact\n'] + [f'- [{t.split(" | ")[0]}]({u}): {d}' for u, t, d, _ in PAGES if any(u.endswith(x) for x in ('/terms', '/privacy', '/policies', '/accessibility', '/contact', '/pricing', '/about'))]
+L += ['## Policies and contact\n'] + [f'- [{t.split(" | ")[0]}]({u}): {d}' for u, t, d, _ in PAGES if any(u.endswith(x) for x in ('/terms', '/privacy', '/policies', '/image-and-ai-policy', '/sustainability', '/suppliers', '/accessibility', '/contact', '/pricing', '/about'))]
 open(os.path.join(ROOT, 'llms.txt'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
 json.dump(DATES, open(DATES_FILE, 'w'), indent=1)
 print(len(PAGES), 'pages built')
