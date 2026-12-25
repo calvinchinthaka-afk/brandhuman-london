@@ -1,105 +1,71 @@
-// Brand Human — site behaviour
+// Brand Human: mobile menu and enquiry form
 (function () {
-  const header = document.querySelector('.site-header');
-  const onScroll = () => header && header.classList.toggle('scrolled', window.scrollY > 20);
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
+  var header = document.querySelector('.site-header');
+  var btn = document.querySelector('.menu-btn');
+  function setMenu(open) {
+    header.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? 'Close' : 'Menu';
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+  btn.addEventListener('click', function () { setMenu(!header.classList.contains('open')); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && header.classList.contains('open')) { setMenu(false); btn.focus(); }
+  });
+  window.matchMedia('(min-width: 961px)').addEventListener('change', function (e) { if (e.matches) setMenu(false); });
 
-  // Mobile menu
-  const menuBtn = document.querySelector('.menu-btn');
-  if (menuBtn) {
-    menuBtn.addEventListener('click', () => {
-      const open = document.body.classList.toggle('menu-open');
-      menuBtn.setAttribute('aria-expanded', open);
+  var form = document.getElementById('enquiry');
+  if (!form) return;
+  var status = form.querySelector('.status');
+  var EMAIL = 'hello@brandhuman.london';
+
+  // Pre-select a service from a link such as /contact?service=Corporate%20video
+  var wanted = new URLSearchParams(location.search).get('service');
+  if (wanted) Array.prototype.forEach.call(form.elements.service.options, function (o) { if (o.text === wanted) o.selected = true; });
+
+  function brief() {
+    var rows = [['Name', 'name'], ['Company', 'company'], ['Email', 'email'], ['What I need', 'service'], ['Date', 'date'], ['Budget', 'budget']];
+    return rows.map(function (r) { var v = form.elements[r[1]].value.trim(); return v ? r[0] + ': ' + v : ''; })
+      .filter(Boolean).join('\n') + '\n\n' + form.elements.message.value.trim();
+  }
+  function valid() {
+    var first = null;
+    Array.prototype.forEach.call(form.querySelectorAll('[required]'), function (f) {
+      var bad = !f.checkValidity();
+      f.setAttribute('aria-invalid', String(bad));
+      if (bad && !first) first = f;
     });
+    if (first) {
+      status.textContent = first.type === 'email' && first.value ? 'That email address doesn’t look right.' : 'Please add your name, email and a few words about the project.';
+      first.focus();
+    }
+    return !first;
   }
 
-  // Footer year
-  document.querySelectorAll('[data-year]').forEach(el => (el.textContent = new Date().getFullYear()));
-
-  // Reveal on scroll
-  const reveals = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -8% 0px' });
-    reveals.forEach(el => io.observe(el));
-  } else {
-    reveals.forEach(el => el.classList.add('in'));
-  }
-
-  // Work filters
-  const filters = document.querySelectorAll('.filter');
-  const cards = document.querySelectorAll('[data-cat]');
-  filters.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const cat = btn.dataset.filter;
-      filters.forEach(b => b.setAttribute('aria-pressed', b === btn));
-      cards.forEach(c => { c.hidden = cat !== 'all' && c.dataset.cat !== cat; });
-    });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (form.elements._gotcha.value || !valid()) return;
+    var endpoint = form.dataset.endpoint;
+    if (!endpoint) {
+      var subject = 'Project enquiry: ' + form.elements.service.value;
+      location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(brief());
+      status.textContent = 'Your email app should now be open with the brief filled in. Press send there to reach us. Nothing opened? Copy the brief and email it to ' + EMAIL + '.';
+      return;
+    }
+    var send = form.querySelector('[type="submit"]');
+    send.disabled = true;
+    status.textContent = 'Sending…';
+    fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error(); form.reset(); status.textContent = 'Thanks. Your brief is with us, and we’ll reply within one working day.'; })
+      .catch(function () { status.textContent = 'That didn’t send. Please copy the brief and email it to ' + EMAIL + '.'; })
+      .finally(function () { send.disabled = false; });
   });
 
-  // Reel modal
-  const modal = document.querySelector('.modal');
-  if (modal) {
-    const close = () => {
-      modal.classList.remove('open');
-      const v = modal.querySelector('video, iframe');
-      if (v && v.tagName === 'VIDEO') v.pause();
-    };
-    document.querySelectorAll('[data-open-reel]').forEach(b => b.addEventListener('click', () => {
-      modal.classList.add('open');
-      modal.querySelector('.modal-close').focus();
-    }));
-    modal.querySelector('.modal-close').addEventListener('click', close);
-    modal.addEventListener('click', e => { if (e.target === modal) close(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  }
-
-  // Enquiry form — posts to the form's action (Formspree). Without JS it falls back to a normal POST.
-  const form = document.querySelector('#enquiry');
-  if (form) {
-    const status = form.querySelector('.form-status');
-    const button = form.querySelector('button[type="submit"]');
-    const fallback = 'Something went wrong. Please email hello@brandhuman.london instead.';
-
-    form.addEventListener('submit', async e => {
-      e.preventDefault();
-      status.textContent = '';
-      if (form.querySelector('.hp input').value) return; // spam trap
-
-      if (!form.checkValidity()) {
-        const bad = form.querySelector(':invalid');
-        status.textContent = bad.type === 'email' && bad.value
-          ? 'Please enter a valid email address.'
-          : 'Please fill in your name, email and a few words about the project.';
-        bad.focus();
-        return;
-      }
-
-      if (form.action.includes('YOUR_FORM_ID')) {
-        status.textContent = 'This form isn’t connected yet. Please email hello@brandhuman.london.';
-        return;
-      }
-
-      const label = button.textContent;
-      button.disabled = true;
-      button.textContent = 'Sending…';
-      try {
-        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-        if (res.ok) {
-          form.reset();
-          status.textContent = 'Thanks — we’ll be in touch within one working day.';
-        } else {
-          const data = await res.json().catch(() => ({}));
-          status.textContent = (data.errors && data.errors.map(x => x.message).join(' ')) || fallback;
-        }
-      } catch {
-        status.textContent = fallback;
-      } finally {
-        button.disabled = false;
-        button.textContent = label;
-      }
-    });
-  }
+  document.getElementById('copy').addEventListener('click', function () {
+    if (!valid()) return;
+    navigator.clipboard.writeText(brief()).then(
+      function () { status.textContent = 'Brief copied. Paste it into an email to ' + EMAIL + '.'; },
+      function () { status.textContent = 'Your browser blocked copying. Please email ' + EMAIL + ' directly.'; }
+    );
+  });
 })();

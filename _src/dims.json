@@ -1,0 +1,150 @@
+{
+ "summit-fireside": [
+  2000,
+  1333
+ ],
+ "summit-keynote": [
+  1500,
+  1000
+ ],
+ "summit-stage": [
+  2000,
+  1333
+ ],
+ "summit-audience": [
+  2000,
+  1333
+ ],
+ "summit-panel": [
+  2000,
+  1333
+ ],
+ "studio-rig": [
+  1125,
+  1500
+ ],
+ "studio-camera": [
+  1125,
+  1500
+ ],
+ "studio-interview": [
+  1125,
+  1500
+ ],
+ "interview-tie": [
+  1500,
+  1000
+ ],
+ "growth-crowd": [
+  2000,
+  1334
+ ],
+ "monitor": [
+  2000,
+  1334
+ ],
+ "growth-portrait": [
+  1333,
+  2000
+ ],
+ "summit-panel-pink": [
+  2000,
+  1333
+ ],
+ "london-bridge": [
+  2000,
+  1333
+ ],
+ "growth-stage": [
+  2000,
+  1333
+ ],
+ "growth-guest": [
+  2000,
+  1333
+ ],
+ "growth-room": [
+  2000,
+  1333
+ ],
+ "growth-trophies": [
+  1334,
+  2000
+ ],
+ "growth-talk": [
+  2000,
+  1333
+ ],
+ "growth-audience": [
+  2000,
+  1333
+ ],
+ "growth-magazine": [
+  2000,
+  1334
+ ],
+ "growth-overhead": [
+  2000,
+  1333
+ ],
+ "growth-lounge": [
+  2000,
+  1334
+ ],
+ "team-sofa": [
+  2000,
+  1343
+ ],
+ "team-rust": [
+  1334,
+  2000
+ ],
+ "team-navyknit": [
+  1334,
+  2000
+ ],
+ "team-warmbar": [
+  1334,
+  2000
+ ],
+ "masterclass-room": [
+  2000,
+  1333
+ ],
+ "team-lights": [
+  1334,
+  2000
+ ],
+ "team-fireplace": [
+  1334,
+  2000
+ ],
+ "team-stairs": [
+  1334,
+  2000
+ ],
+ "whiteboard": [
+  2000,
+  1333
+ ],
+ "masterclass-speaker": [
+  2000,
+  1333
+ ],
+ "workshop": [
+  2000,
+  1333
+ ],
+ "masterclass-hosts": [
+  2000,
+  1333
+ ],
+ "masterclass-panel": [
+  2000,
+  1333
+ ],
+ "table": [
+  2000,
+  1333
+ ]
+}
