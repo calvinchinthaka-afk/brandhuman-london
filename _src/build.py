@@ -18,7 +18,7 @@ INSTA = 'https://www.instagram.com/brandhuman.london/'
 FORM_ENDPOINT = ''  # Paste a Formspree URL here (https://formspree.io/f/xxxx) and rebuild to send enquiries directly
 TODAY = date.today().isoformat()
 DIMS = json.load(open(os.path.join(HERE, 'dims.json')))
-VER = TODAY.replace('-', '') + 'g'
+VER = TODAY.replace('-', '') + 'i'
 PAGES = []
 # Published and updated dates. 'updated' only moves when the words on a page really change.
 DATES_FILE = os.path.join(HERE, 'dates.json')
@@ -118,9 +118,9 @@ def page(path, title, desc, body, crumbs=(), faqs=(), extra=(), home=False, noin
 <meta property="og:locale" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="{'#000000' if home else '#eceef2'}">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico?v={VER}" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/assets/icon-192.png?v={VER}" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v={VER}">
 <link rel="preload" href="/assets/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css?v={VER}">
@@ -130,7 +130,7 @@ def page(path, title, desc, body, crumbs=(), faqs=(), extra=(), home=False, noin
 <body{'' if home else ' class="inner"'}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="bar">
-<a class="logo" href="/" aria-label="Brand Human, home">Brand Human</a>
+<a class="logo" href="/" aria-label="Brand Human, home"><img src="/assets/logo-plain.svg?v={VER}" alt="Brand Human" width="146" height="19"></a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
 <nav aria-label="Main"><ul class="nav" id="nav">{nav}<li><a class="btn" href="/contact">Start a project</a></li></ul></nav>
 </div></header>
@@ -139,7 +139,7 @@ def page(path, title, desc, body, crumbs=(), faqs=(), extra=(), home=False, noin
 </main>
 <footer class="site-footer"><div class="wrap">
 <div class="foot">
-<div><a class="logo" href="/" aria-label="Brand Human, home">Brand Human</a>
+<div><a class="logo" href="/" aria-label="Brand Human, home"><img src="/assets/logo-main.svg?v={VER}" alt="Brand Human" width="272" height="46" loading="lazy"></a>
 <p>An independent B2B content agency in London. We develop the idea, make it, and get it seen.</p></div>
 <div><h2>Services</h2><ul>{svc}</ul></div>
 <div><h2>Agency</h2><ul><li><a href="/work">Work</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/about">About</a></li><li><a href="/faq">Questions</a></li><li><a href="/contact">Contact</a></li></ul></div>

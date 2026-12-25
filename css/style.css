@@ -39,7 +39,9 @@ p { text-wrap: pretty; }
 /* Floating glass header */
 .site-header { position: fixed; z-index: 40; top: calc(var(--edge) * 2); left: 50%; translate: -50% 0; width: min(1120px, calc(100% - var(--edge) * 4)); background: rgba(255, 255, 255, .74); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); border-radius: 34px; view-transition-name: header; }
 .bar { display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding-inline: 26px 8px; }
-.logo { font-family: var(--display); font-weight: 500; font-size: 21px; letter-spacing: -.035em; text-decoration: none; white-space: nowrap; padding: 10px 0; }
+.logo { font-family: var(--display); font-weight: 500; font-size: 21px; letter-spacing: -.035em; text-decoration: none; white-space: nowrap; padding: 13px 0; }
+.logo img { display: block; width: 146px; height: auto; }
+@media (forced-colors: active) { .logo img { background: #fff; } }
 .nav { display: flex; align-items: center; gap: clamp(18px, 2.2vw, 34px); list-style: none; font-size: 16px; }
 .nav a:not(.btn) { text-decoration: none; padding: 12px 0; }
 .nav a:not(.btn):hover, .nav a[aria-current] { color: var(--blue); }
@@ -215,7 +217,9 @@ section.dark + section.pale, section.dark + section.flush { padding-top: var(--g
 .cta h2 { font-size: clamp(44px, 7.4vw, 132px); line-height: .96; letter-spacing: -.05em; margin-bottom: clamp(28px, 3vw, 48px); max-width: 12ch; }
 .site-footer { padding: clamp(56px, 7vw, 110px) 0 36px; }
 .foot { display: grid; grid-template-columns: 1.8fr 1fr 1fr 1fr; gap: 40px clamp(24px, 4vw, 70px); }
-.foot .logo { display: inline-block; font-size: 30px; padding: 6px 0; margin-top: -12px; }
+/* The soft B needs room, so its margin hangs outside the text edge */
+.foot .logo { display: inline-block; padding: 0; margin: -12px 0 0 -8px; }
+.foot .logo img { width: 272px; }
 .crumbs a, .base a { display: inline-block; padding: 5px 0; }
 .foot h2 { font: 500 16px/1.4 "Funnel Sans", Arial, sans-serif; letter-spacing: 0; margin-bottom: 10px; }
 .foot ul { list-style: none; }
