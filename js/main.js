@@ -43,6 +43,7 @@
     Array.prototype.forEach.call(form.querySelectorAll('[required]'), function (f) {
       var bad = !f.checkValidity();
       f.setAttribute('aria-invalid', String(bad));
+      if (bad) f.setAttribute('aria-describedby', 'form-status'); else f.removeAttribute('aria-describedby');
       if (bad && !first) first = f;
     });
     if (first) {

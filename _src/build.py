@@ -18,7 +18,7 @@ INSTA = 'https://www.instagram.com/brandhuman.london/'
 FORM_ENDPOINT = ''  # Paste a Formspree URL here (https://formspree.io/f/xxxx) and rebuild to send enquiries directly
 TODAY = date.today().isoformat()
 DIMS = json.load(open(os.path.join(HERE, 'dims.json')))
-VER = TODAY.replace('-', '') + 'b'
+VER = TODAY.replace('-', '') + 'c'
 PAGES = []
 
 def pic(name, alt, sizes='100vw', cls='', eager=False):
@@ -45,7 +45,7 @@ ORG = {
     'logo': SITE + '/assets/logo.png', 'image': SITE + '/assets/og.jpg', 'email': EMAIL,
     'description': C.ONE_LINE, 'sameAs': [INSTA],
     'areaServed': [{'@type': 'City', 'name': 'London'}, {'@type': 'Country', 'name': 'United Kingdom'}],
-    'knowsAbout': ['B2B content', 'Corporate photography', 'Corporate video production', 'Brand identity', 'LinkedIn content', 'Event photography', 'Content strategy'],
+    'knowsAbout': ['B2B content', 'Corporate photography', 'Corporate headshots', 'Corporate video production', 'Brand identity', 'LinkedIn content', 'Event photography', 'Content strategy'],
 }
 
 
@@ -136,15 +136,15 @@ def crumb_hero(h1, lede, actions=''):
     return f'<div class="page-hero wrap"><h1>{h1}</h1><p class="lede">{lede}</p>{actions}</div>'
 
 
-def case_card(c, wide=False, eager=False):
+def case_card(c, wide=False, eager=False, h='h3'):
     return (f'<a class="case{" wide" if wide else ""}" href="/projects/{c["slug"]}"><div class="pic">'
             f'{pic(c["cover"], c["cover_alt"], "(max-width:960px) 100vw, 58vw", eager=eager)}</div>'
-            f'<h3>{c["name"]}</h3><p>{c["line"]}</p></a>')
+            f'<{h}>{c["name"]}</{h}><p>{c["line"]}</p></a>')
 
 
-def cases_grid(cs):
+def cases_grid(cs, h='h3'):
     pattern = [True, False, False, True]
-    return '<div class="work">' + ''.join(case_card(c, pattern[i % 4]) for i, c in enumerate(cs)) + '</div>'
+    return '<div class="work">' + ''.join(case_card(c, pattern[i % 4], h=h) for i, c in enumerate(cs)) + '</div>'
 
 
 def service_rows():
@@ -165,16 +165,16 @@ def price_cards(cards):
 home = f'''
 <div class="hero">{pic('growth-lounge', 'A guest in a pink shirt and pale jacket listens at an evening event, framed by out-of-focus people', '100vw', eager=True)}<div class="wrap">
 <h1>Business is people. Show them.</h1>
-<div class="hero-row"><p class="lede">We’re an independent B2B content agency in London. We develop your idea, film and photograph it, and get it seen.</p>
+<div class="hero-row"><p class="lede">We’re a B2B agency of corporate videographers and photographers in London. We develop your idea, make it and get it seen.</p>
 <div class="actions"><a class="btn" href="/contact">Start a project</a><a class="btn line" href="/work">See the work</a></div></div></div>
 </div>
 <section><div class="wrap"><p class="names">Our crew has filmed and photographed for Business Leader, RBC Wealth Management and Growth Partner.</p></div></section>
 <section class="flush"><div class="wrap">
 <div class="head"><h2>One small agency, from first thought to final post</h2><p>Most growing companies juggle a strategist, a photographer, a video team and someone to post it all. You brief us once and we carry it through.</p></div>
 <div class="method">
-<div>{pic('growth-talk', '', '(max-width:960px) 100vw, 33vw')}<p class="big">Idea</p><p>We find the thing worth saying. You leave with a clear angle, a message people can repeat, and a plan for where it will live.</p></div>
-<div>{pic('studio-camera', '', '(max-width:960px) 100vw, 33vw')}<p class="big">Make</p><p>We shoot photos and film together, so one day in your diary gives you a library of content that looks like one brand.</p></div>
-<div>{pic('growth-overhead', '', '(max-width:960px) 100vw, 33vw')}<p class="big">Share</p><p>We cut it for each channel, caption it, schedule it and, if you want, post it for you. Good work that nobody sees is a waste of money.</p></div>
+<div>{pic('growth-talk', '', '(max-width:960px) 100vw, 33vw')}<h3 class="big">Idea</h3><p>We find the thing worth saying. You leave with a clear angle, a message people can repeat, and a plan for where it will live.</p></div>
+<div>{pic('studio-camera', '', '(max-width:960px) 100vw, 33vw')}<h3 class="big">Make</h3><p>We shoot photos and film together, so one day in your diary gives you a library of content that looks like one brand.</p></div>
+<div>{pic('growth-overhead', '', '(max-width:960px) 100vw, 33vw')}<h3 class="big">Share</h3><p>We cut it for each channel, caption it, schedule it and, if you want, post it for you. Good work that nobody sees is a waste of money.</p></div>
 </div></div></section>
 <section class="pale"><div class="wrap"><div class="head"><h2>Recent work</h2><p>Summits, awards nights, masterclasses and the people who run them.</p></div>{cases_grid(C.CASES)}</div></section>
 <section class="dark"><div class="wrap"><div class="head"><h2>What you can hire us for</h2><p>Take one piece or the whole lot.</p></div>{service_rows()}</div></section>
@@ -188,12 +188,12 @@ home = f'''
 <div><h2>Prices you can see before you call</h2><p class="lede">Photography starts at £750 for a half day. Video starts at £1,200, including the edit and captions. Monthly content starts at £495.</p><p>Every project gets a written quote before you commit to anything.</p><div class="actions"><a class="btn" href="/pricing">See all prices</a></div></div></div></section>
 <section class="pale"><div class="wrap"><div class="head"><h2>Good questions</h2></div>{faq_html(C.HOME_FAQ)}</div></section>
 '''
-page('index', 'Brand Human | B2B Content Agency for Startups and SMEs, London', C.META_HOME, home, faqs=C.HOME_FAQ, home=True)
+page('index', 'Corporate Videographer and Photographer London | Brand Human', C.META_HOME, home, faqs=C.HOME_FAQ, home=True)
 
 # Services hub
 page('services', 'B2B Content Services in London | Brand Human',
-     'Creative ideas, corporate photography, corporate video, branding, social media and event coverage from one small B2B agency in London.',
-     crumb_hero('Everything your company needs to be seen', 'Six services, one team and one plan. Start with whichever solves today’s problem, and add the rest when you need it.')
+     'Corporate photography, headshots, corporate video, event coverage, branding, social media and creative ideas from one small B2B agency in London.',
+     crumb_hero('Everything your company needs to be seen', 'Seven services, one team and one plan. Start with whichever solves today’s problem, and add the rest when you need it.')
      + f'<section class="dark"><div class="wrap">{service_rows()}</div></section>'
      + f'''<section><div class="wrap"><div class="head"><h2>How a project runs</h2></div><div class="cols">
 <div><h3>First, we talk</h3><p>Tell us what the business needs to happen. We’ll ask who has to see it and what they should do next, then send a written quote.</p></div>
@@ -209,11 +209,12 @@ for s in C.SERVICES:
           'provider': {'@id': SITE + '/#org'}, 'areaServed': {'@type': 'City', 'name': 'London'}}
     if s.get('from'):
         ld['offers'] = {'@type': 'Offer', 'priceSpecification': {'@type': 'PriceSpecification', 'minPrice': s['from'], 'priceCurrency': 'GBP'}, 'url': SITE + '/pricing'}
+    price_link = '<a class="btn" href="/pricing">See prices</a>' if s.get('from') else f'<a class="btn" href="/contact?service={s["name"].replace(" ", "%20")}">Ask for a quote</a>'
     body = (crumb_hero(s['h1'], s['lede'], f'<div class="actions"><a class="btn" href="/contact?service={s["name"].replace(" ", "%20").replace("&amp;", "%26")}">Get a quote</a></div>')
-            + f'<div class="wrap bleed">{pic(s["img"], s["alt"], "100vw", eager=True)}</div>'
+            + ('<div class="wrap bleed trio">' + ''.join(pic(n, a, '33vw', eager=True) for n, a in s['trio']) + '</div>' if s.get('trio') else f'<div class="wrap bleed">{pic(s["img"], s["alt"], "100vw", eager=True)}</div>')
             + f'<section><div class="wrap split" style="align-items:start"><div><h2>{s["what_h"]}</h2>' + ''.join(f'<p>{p}</p>' for p in s['what'])
             + '</div><ul class="ticks">' + ''.join(f'<li><strong>{a}.</strong> {b[0].upper() + b[1:]}</li>' for a, b in s['list']) + '</ul></div></section>'
-            + f'<section class="flush"><div class="wrap head" style="margin-bottom:0"><h2>{s["price_h"]}</h2><div><p>{s["price"]}</p><div class="actions" style="margin-top:22px"><a class="btn" href="/pricing">See prices</a></div></div></div></section>'
+            + f'<section class="flush"><div class="wrap head" style="margin-bottom:0"><h2>{s["price_h"]}</h2><div><p>{s["price"]}</p><div class="actions" style="margin-top:22px">{price_link}</div></div></div></section>'
             + f'<section><div class="wrap"><div class="head"><h2>Seen in action</h2></div><div class="work">{case_card(case, True)}<div class="case" style="align-self:end"><p class="lede">{case["why"]}</p></div></div></div></section>'
             + f'<section class="pale"><div class="wrap"><div class="head"><h2>Questions we get asked</h2></div>{faq_html(faqs)}</div></section>')
     page(s['slug'], s['title'], s['desc'], body, [('Services', '/services'), (s['name'], None)], faqs, [ld], img=s['img'])
@@ -222,7 +223,7 @@ for s in C.SERVICES:
 page('work', 'Our Work: Corporate Events, Portraits and Film | Brand Human',
      'Case studies from Brand Human: the Business Leader Summit, Growth 500 at Sky Garden, team portraits for Growth Partner and an RBC Wealth Management masterclass.',
      crumb_hero('Real rooms, real people, real deadlines', 'Four projects, with the brief, how the day ran and what the client got.')
-     + f'<section style="padding-top:0"><div class="wrap">{cases_grid(C.CASES)}</div></section>', [('Work', None)])
+     + f'<section style="padding-top:0"><div class="wrap">{cases_grid(C.CASES, "h2")}</div></section>', [('Work', None)])
 
 for i, c in enumerate(C.CASES):
     nxt = C.CASES[(i + 1) % len(C.CASES)]
@@ -285,7 +286,7 @@ page('contact', 'Contact Brand Human | Start a B2B Content Project', 'Tell Brand
 <div class="field full"><label for="message">About the project</label><textarea id="message" name="message" required></textarea></div>
 <div class="hp" aria-hidden="true"><input name="_gotcha" tabindex="-1" autocomplete="off" aria-label="Leave empty"></div>
 <div class="actions full"><button class="btn" type="submit">{'Send enquiry' if FORM_ENDPOINT else 'Email us this brief'}</button><button class="btn line" type="button" id="copy">Copy the brief</button></div>
-<p class="status full" role="status" aria-live="polite"></p>
+<p class="status full" id="form-status" role="status" aria-live="polite"></p>
 <p class="full soft">{'We' if FORM_ENDPOINT else 'This opens your own email app with the brief filled in, so you can check it before you send it. We'} only use your details to reply. See our <a href="/privacy">privacy policy</a>.</p>
 </form>
 <div class="side">
